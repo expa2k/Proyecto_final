@@ -131,7 +131,10 @@ class _SinopsisState extends State<_Sinopsis> {
     return LayoutBuilder(
       builder: (context, limites) {
         final medidor = TextPainter(
-          text: TextSpan(text: texto, style: estilo),
+          text: TextSpan(
+            text: texto,
+            style: DefaultTextStyle.of(context).style.merge(estilo),
+          ),
           maxLines: 4,
           textDirection: TextDirection.ltr,
           textScaler: MediaQuery.textScalerOf(context),

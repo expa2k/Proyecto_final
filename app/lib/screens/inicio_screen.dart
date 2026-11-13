@@ -206,7 +206,7 @@ class _InicioScreenState extends State<InicioScreen> {
       );
     }
     return AnchoMaximo(
-      ancho: 1100,
+      ancho: 1440,
       child: TabBarView(children: [_tabCartelera(), _tabEstrenos()]),
     );
   }

@@ -5,6 +5,7 @@ import '../models/funcion.dart';
 import '../models/pelicula.dart';
 import '../services/cartelera_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/diseno_detalle.dart';
 import '../widgets/info_pelicula.dart';
 import '../widgets/poster.dart';
 import '../widgets/trailer.dart';
@@ -86,49 +87,53 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
   Widget build(BuildContext context) {
     final p = widget.pelicula;
     return Scaffold(
-      appBar: AppBar(title: Text(p.titulo, overflow: TextOverflow.ellipsis)),
-      body: AnchoMaximo(
-        child: RefreshIndicator(
-          onRefresh: _cargar,
-          child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Trailer(url: p.trailerUrl),
-              ),
-              _encabezado(p),
-              const SizedBox(height: 20),
-              InfoPelicula(
-                titulo: p.titulo,
-                tituloOriginal: p.tituloOriginal,
-                sinopsis: p.sinopsis,
-                director: p.director,
-                actores: p.actores,
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
-                child: Text(
-                  'Horarios',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ),
-              ..._horarios(),
-            ],
+      appBar: AppBar(
+        title: Text(p.titulo, overflow: TextOverflow.ellipsis),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar horarios',
+            onPressed: _cargando ? null : _cargar,
+            icon: const Icon(Icons.refresh),
           ),
-        ),
+        ],
+      ),
+      body: DisenoDetalle(
+        // Izquierda (o arriba en celular): tráiler, datos y sinopsis
+        principal: (dosColumnas) => [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Trailer(url: p.trailerUrl),
+          ),
+          _encabezado(p, posterGrande: dosColumnas),
+          const SizedBox(height: 20),
+          InfoPelicula(
+            titulo: p.titulo,
+            tituloOriginal: p.tituloOriginal,
+            sinopsis: p.sinopsis,
+            director: p.director,
+            actores: p.actores,
+          ),
+        ],
+        // Derecha (o abajo en celular): horarios
+        lateral: (dosColumnas) => [
+          TituloSeccion('Horarios', icono: dosColumnas ? Icons.schedule : null),
+          ..._horarios(),
+        ],
       ),
     );
   }
 
-  Widget _encabezado(Pelicula p) {
+  Widget _encabezado(Pelicula p, {bool posterGrande = false}) {
     final texto = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 120, child: Poster(url: p.posterUrl)),
+          SizedBox(
+            width: posterGrande ? 150 : 120,
+            child: Poster(url: p.posterUrl),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

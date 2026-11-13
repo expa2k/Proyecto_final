@@ -130,16 +130,28 @@ class CuadriculaPeliculas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 190,
-        mainAxisSpacing: 20,
-        crossAxisSpacing: 14,
-        childAspectRatio: 0.52,
-      ),
-      itemCount: cantidad,
-      itemBuilder: constructor,
+    return LayoutBuilder(
+      builder: (context, limites) {
+        // Celular: 2 columnas. Computadora: tarjetas un poco más grandes
+        // y más separadas, en tantas columnas como quepan.
+        final ancho = limites.maxWidth >= 1000;
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(
+            ancho ? 24 : 16,
+            12,
+            ancho ? 24 : 16,
+            24,
+          ),
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: ancho ? 220 : 190,
+            mainAxisSpacing: ancho ? 28 : 20,
+            crossAxisSpacing: ancho ? 22 : 14,
+            childAspectRatio: 0.52,
+          ),
+          itemCount: cantidad,
+          itemBuilder: constructor,
+        );
+      },
     );
   }
 }
