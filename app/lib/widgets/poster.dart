@@ -15,7 +15,11 @@ class Poster extends StatelessWidget {
     final respaldo = Container(
       color: AppTheme.superficie,
       alignment: Alignment.center,
-      child: const Icon(Icons.local_movies_outlined, size: 40, color: AppTheme.textoSuave),
+      child: const Icon(
+        Icons.local_movies_outlined,
+        size: 40,
+        color: AppTheme.textoSuave,
+      ),
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radio),
@@ -28,8 +32,11 @@ class Poster extends StatelessWidget {
                 fit: BoxFit.cover,
                 // En web, los pósters de Cinemex no permiten CORS; con esto
                 // el navegador los muestra con una etiqueta <img> normal.
-                webHtmlElementStrategy: kIsWeb ? WebHtmlElementStrategy.prefer : WebHtmlElementStrategy.never,
-                loadingBuilder: (_, child, progreso) => progreso == null ? child : respaldo,
+                webHtmlElementStrategy: kIsWeb
+                    ? WebHtmlElementStrategy.prefer
+                    : WebHtmlElementStrategy.never,
+                loadingBuilder: (_, child, progreso) =>
+                    progreso == null ? child : respaldo,
                 errorBuilder: (_, _, _) => respaldo,
               ),
       ),
@@ -71,20 +78,39 @@ class TarjetaPelicula extends StatelessWidget {
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppTheme.rojo,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Text(etiqueta!, style: texto.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      etiqueta!,
+                      style: texto.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(titulo, maxLines: 2, overflow: TextOverflow.ellipsis, style: texto.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            titulo,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: texto.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
           if (subtitulo != null)
-            Text(subtitulo!, maxLines: 1, overflow: TextOverflow.ellipsis, style: texto.bodySmall?.copyWith(color: AppTheme.textoSuave)),
+            Text(
+              subtitulo!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: texto.bodySmall?.copyWith(color: AppTheme.textoSuave),
+            ),
         ],
       ),
     );
@@ -93,7 +119,11 @@ class TarjetaPelicula extends StatelessWidget {
 
 /// Cuadrícula que se adapta al ancho: 2 columnas en celular, más en pantallas grandes.
 class CuadriculaPeliculas extends StatelessWidget {
-  const CuadriculaPeliculas({super.key, required this.cantidad, required this.constructor});
+  const CuadriculaPeliculas({
+    super.key,
+    required this.cantidad,
+    required this.constructor,
+  });
 
   final int cantidad;
   final Widget Function(BuildContext, int) constructor;
@@ -103,7 +133,7 @@ class CuadriculaPeliculas extends StatelessWidget {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 200,
+        maxCrossAxisExtent: 190,
         mainAxisSpacing: 20,
         crossAxisSpacing: 14,
         childAspectRatio: 0.52,
@@ -116,7 +146,13 @@ class CuadriculaPeliculas extends StatelessWidget {
 
 /// Mensaje centrado para estados vacíos o de error.
 class MensajeCentro extends StatelessWidget {
-  const MensajeCentro({super.key, required this.icono, required this.texto, this.accion, this.onAccion});
+  const MensajeCentro({
+    super.key,
+    required this.icono,
+    required this.texto,
+    this.accion,
+    this.onAccion,
+  });
 
   final IconData icono;
   final String texto;
@@ -133,7 +169,11 @@ class MensajeCentro extends StatelessWidget {
           children: [
             Icon(icono, size: 56, color: AppTheme.textoSuave),
             const SizedBox(height: 12),
-            Text(texto, textAlign: TextAlign.center, style: const TextStyle(color: AppTheme.textoSuave)),
+            Text(
+              texto,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppTheme.textoSuave),
+            ),
             if (accion != null) ...[
               const SizedBox(height: 16),
               FilledButton(onPressed: onAccion, child: Text(accion!)),
@@ -143,4 +183,22 @@ class MensajeCentro extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Centra el contenido y limita su ancho para que en pantallas grandes
+/// (computadora) no se vea todo estirado. En celular no cambia nada.
+class AnchoMaximo extends StatelessWidget {
+  const AnchoMaximo({super.key, required this.child, this.ancho = 760});
+
+  final Widget child;
+  final double ancho;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: ancho),
+      child: child,
+    ),
+  );
 }

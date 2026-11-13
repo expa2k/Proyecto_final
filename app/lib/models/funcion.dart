@@ -21,15 +21,15 @@ class Funcion {
   });
 
   factory Funcion.fromMap(Map<String, dynamic> m) => Funcion(
-        id: m['id'] as int,
-        peliculaId: m['pelicula_id'] as int,
-        cineId: m['cine_id'] as int,
-        // fecha "2026-11-13" + hora "21:10:00" -> DateTime local
-        inicio: DateTime.parse('${m['fecha']}T${m['hora']}'),
-        version: m['version'] as String?,
-        formato: m['formato'] as String?,
-        sala: m['sala'] as int? ?? 1,
-      );
+    id: m['id'] as int,
+    peliculaId: m['pelicula_id'] as int,
+    cineId: m['cine_id'] as int,
+    // fecha "2026-11-13" + hora "21:10:00" -> DateTime local
+    inicio: DateTime.parse('${m['fecha']}T${m['hora']}'),
+    version: m['version'] as String?,
+    formato: m['formato'] as String?,
+    sala: m['sala'] as int? ?? 1,
+  );
 
   /// Solo la fecha (sin hora), para agrupar por día.
   DateTime get dia => DateTime(inicio.year, inicio.month, inicio.day);

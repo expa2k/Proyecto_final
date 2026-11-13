@@ -5,5 +5,6 @@
 /// Las llaves secretas NUNCA van aquí, solo en las Edge Functions.
 class SupabaseConfig {
   static const url = 'https://zznoomypmnujmlzfdpym.supabase.co';
-  static const publishableKey = 'sb_publishable_Q1duSBVBUcLN8CLzhXiJ4Q_2L_tl7Cy';
+  static const publishableKey =
+      'sb_publishable_Q1duSBVBUcLN8CLzhXiJ4Q_2L_tl7Cy';
 }

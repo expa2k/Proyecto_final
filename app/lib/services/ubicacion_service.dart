@@ -27,9 +27,9 @@ class UbicacionService {
   /// 20 segundos (por ejemplo, el usuario no contesta el permiso del navegador
   /// o la Mac tiene la ubicación apagada para Chrome) usa la ubicación por defecto.
   Future<Ubicacion> obtener() => _obtener().timeout(
-        const Duration(seconds: 20),
-        onTimeout: () => _porDefecto('No se pudo obtener la ubicación a tiempo'),
-      );
+    const Duration(seconds: 20),
+    onTimeout: () => _porDefecto('No se pudo obtener la ubicación a tiempo'),
+  );
 
   Future<Ubicacion> _obtener() async {
     try {
@@ -40,7 +40,8 @@ class UbicacionService {
       if (permiso == LocationPermission.denied) {
         permiso = await Geolocator.requestPermission();
       }
-      if (permiso == LocationPermission.denied || permiso == LocationPermission.deniedForever) {
+      if (permiso == LocationPermission.denied ||
+          permiso == LocationPermission.deniedForever) {
         return _porDefecto('No se dio permiso de ubicación');
       }
       final pos = await Geolocator.getCurrentPosition(
@@ -56,6 +57,10 @@ class UbicacionService {
   }
 
   /// Distancia en km entre dos puntos.
-  static double distanciaKm(double lat1, double lng1, double lat2, double lng2) =>
-      Geolocator.distanceBetween(lat1, lng1, lat2, lng2) / 1000;
+  static double distanciaKm(
+    double lat1,
+    double lng1,
+    double lat2,
+    double lng2,
+  ) => Geolocator.distanceBetween(lat1, lng1, lat2, lng2) / 1000;
 }

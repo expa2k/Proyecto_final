@@ -7,6 +7,7 @@ import '../services/cartelera_service.dart';
 import '../services/ubicacion_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/poster.dart';
+import 'estreno_screen.dart';
 import 'pelicula_screen.dart';
 
 /// Pantalla principal: cartelera de los cines cercanos + próximos estrenos.
@@ -57,7 +58,8 @@ class _InicioScreenState extends State<InicioScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'No se pudo cargar la cartelera.\nRevisa tu conexión a internet.';
+        _error =
+            'No se pudo cargar la cartelera.\nRevisa tu conexión a internet.';
         _cargando = false;
       });
     }
@@ -75,14 +77,27 @@ class _InicioScreenState extends State<InicioScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Cines cerca de ti', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              child: Text(
+                'Cines cerca de ti',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
             for (final c in _cines)
               ListTile(
-                leading: Icon(c.platino ? Icons.star : Icons.theaters, color: AppTheme.rojo),
+                leading: Icon(
+                  c.platino ? Icons.star : Icons.theaters,
+                  color: AppTheme.rojo,
+                ),
                 title: Text(c.nombre),
-                subtitle: Text(c.direccion ?? c.zona ?? '', maxLines: 2, overflow: TextOverflow.ellipsis),
-                trailing: Text(c.distanciaTexto, style: const TextStyle(color: AppTheme.textoSuave)),
+                subtitle: Text(
+                  c.direccion ?? c.zona ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Text(
+                  c.distanciaTexto,
+                  style: const TextStyle(color: AppTheme.textoSuave),
+                ),
               ),
           ],
         ),
@@ -100,18 +115,30 @@ class _InicioScreenState extends State<InicioScreen> {
             children: [
               Icon(Icons.local_movies, color: AppTheme.rojo),
               SizedBox(width: 8),
-              Text('Cartelera Cinemex', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'Cartelera Cinemex',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           actions: [
-            IconButton(tooltip: 'Actualizar', onPressed: _cargando ? null : _cargar, icon: const Icon(Icons.refresh)),
+            IconButton(
+              tooltip: 'Actualizar',
+              onPressed: _cargando ? null : _cargar,
+              icon: const Icon(Icons.refresh),
+            ),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(96),
             child: Column(
               children: [
                 _barraUbicacion(),
-                const TabBar(tabs: [Tab(text: 'En cartelera'), Tab(text: 'Próximamente')]),
+                const TabBar(
+                  tabs: [
+                    Tab(text: 'En cartelera'),
+                    Tab(text: 'Próximamente'),
+                  ],
+                ),
               ],
             ),
           ),
@@ -123,7 +150,15 @@ class _InicioScreenState extends State<InicioScreen> {
 
   Widget _barraUbicacion() {
     if (_cargando || _ubicacion == null) {
-      return const SizedBox(height: 48, child: Center(child: Text('Buscando cines cercanos…', style: TextStyle(color: AppTheme.textoSuave))));
+      return const SizedBox(
+        height: 48,
+        child: Center(
+          child: Text(
+            'Buscando cines cercanos…',
+            style: TextStyle(color: AppTheme.textoSuave),
+          ),
+        ),
+      );
     }
     final u = _ubicacion!;
     final texto = _cines.length == 1
@@ -144,9 +179,13 @@ class _InicioScreenState extends State<InicioScreen> {
             ),
             if (u.aproximada)
               Tooltip(
-                message: '${u.motivo}. Se usa ${UbicacionService.ciudadPorDefecto} como ubicación.',
+                message:
+                    '${u.motivo}. Se usa ${UbicacionService.ciudadPorDefecto} como ubicación.',
                 child: IconButton(
-                  icon: const Icon(Icons.location_disabled, color: Colors.amber),
+                  icon: const Icon(
+                    Icons.location_disabled,
+                    color: Colors.amber,
+                  ),
                   onPressed: _cargar,
                 ),
               ),
@@ -159,9 +198,17 @@ class _InicioScreenState extends State<InicioScreen> {
   Widget _cuerpo() {
     if (_cargando) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
-      return MensajeCentro(icono: Icons.wifi_off, texto: _error!, accion: 'Reintentar', onAccion: _cargar);
+      return MensajeCentro(
+        icono: Icons.wifi_off,
+        texto: _error!,
+        accion: 'Reintentar',
+        onAccion: _cargar,
+      );
     }
-    return TabBarView(children: [_tabCartelera(), _tabEstrenos()]);
+    return AnchoMaximo(
+      ancho: 1100,
+      child: TabBarView(children: [_tabCartelera(), _tabEstrenos()]),
+    );
   }
 
   Widget _tabCartelera() {
@@ -182,9 +229,14 @@ class _InicioScreenState extends State<InicioScreen> {
           return TarjetaPelicula(
             titulo: p.titulo,
             posterUrl: p.posterUrl,
-            subtitulo: [p.duracion, p.clasificacion].whereType<String>().join(' · '),
+            subtitulo: [
+              p.duracion,
+              p.clasificacion,
+            ].whereType<String>().join(' · '),
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => PeliculaScreen(pelicula: p, cines: _cines)),
+              MaterialPageRoute(
+                builder: (_) => PeliculaScreen(pelicula: p, cines: _cines),
+              ),
             ),
           );
         },
@@ -194,7 +246,10 @@ class _InicioScreenState extends State<InicioScreen> {
 
   Widget _tabEstrenos() {
     if (_estrenos.isEmpty) {
-      return const MensajeCentro(icono: Icons.upcoming, texto: 'No hay próximos estrenos anunciados.');
+      return const MensajeCentro(
+        icono: Icons.upcoming,
+        texto: 'No hay próximos estrenos anunciados.',
+      );
     }
     return RefreshIndicator(
       onRefresh: _cargar,
@@ -207,12 +262,28 @@ class _InicioScreenState extends State<InicioScreen> {
             posterUrl: e.posterUrl,
             subtitulo: e.genero,
             etiqueta: _fechaCorta(e.fechaEstreno),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => EstrenoScreen(estreno: e)),
+            ),
           );
         },
       ),
     );
   }
 
-  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  static const _meses = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   static String _fechaCorta(DateTime f) => '${f.day} ${_meses[f.month - 1]}';
 }

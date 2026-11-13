@@ -23,25 +23,25 @@ class Cine {
   });
 
   factory Cine.fromMap(Map<String, dynamic> m) => Cine(
-        id: m['id'] as int,
-        nombre: m['nombre'] as String,
-        zona: m['zona'] as String?,
-        direccion: m['direccion'] as String?,
-        lat: (m['lat'] as num).toDouble(),
-        lng: (m['lng'] as num).toDouble(),
-        platino: m['platino'] as bool? ?? false,
-      );
+    id: m['id'] as int,
+    nombre: m['nombre'] as String,
+    zona: m['zona'] as String?,
+    direccion: m['direccion'] as String?,
+    lat: (m['lat'] as num).toDouble(),
+    lng: (m['lng'] as num).toDouble(),
+    platino: m['platino'] as bool? ?? false,
+  );
 
   Cine conDistancia(double km) => Cine(
-        id: id,
-        nombre: nombre,
-        zona: zona,
-        direccion: direccion,
-        lat: lat,
-        lng: lng,
-        platino: platino,
-        distanciaKm: km,
-      );
+    id: id,
+    nombre: nombre,
+    zona: zona,
+    direccion: direccion,
+    lat: lat,
+    lng: lng,
+    platino: platino,
+    distanciaKm: km,
+  );
 
   String get distanciaTexto {
     final d = distanciaKm;

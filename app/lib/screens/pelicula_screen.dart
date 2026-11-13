@@ -5,12 +5,18 @@ import '../models/funcion.dart';
 import '../models/pelicula.dart';
 import '../services/cartelera_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/info_pelicula.dart';
 import '../widgets/poster.dart';
+import '../widgets/trailer.dart';
 
-/// Detalle de una película: datos y horarios en los cines cercanos.
-/// (El tráiler y la sinopsis completa llegan en la fase 4; la compra en la fase 5.)
+/// Detalle de una película: tráiler, nombre en inglés, sinopsis y
+/// horarios en los cines cercanos. (La compra llega en la fase 5.)
 class PeliculaScreen extends StatefulWidget {
-  const PeliculaScreen({super.key, required this.pelicula, required this.cines});
+  const PeliculaScreen({
+    super.key,
+    required this.pelicula,
+    required this.cines,
+  });
 
   final Pelicula pelicula;
 
@@ -42,7 +48,10 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
       _error = null;
     });
     try {
-      final funciones = await _cartelera.funcionesDePelicula(widget.pelicula.id, widget.cines);
+      final funciones = await _cartelera.funcionesDePelicula(
+        widget.pelicula.id,
+        widget.cines,
+      );
       final dias = funciones.map((f) => f.dia).toSet().toList()..sort();
       if (!mounted) return;
       setState(() {
@@ -64,9 +73,13 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
     // La compra de boletos se agrega en la fase 5.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${cine.nombre} · ${_nombreDia(f.dia)} ${f.horaTexto} · Sala ${f.sala}'),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '${cine.nombre} · ${_nombreDia(f.dia)} ${f.horaTexto} · Sala ${f.sala}',
+          ),
+        ),
+      );
   }
 
   @override
@@ -74,18 +87,35 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
     final p = widget.pelicula;
     return Scaffold(
       appBar: AppBar(title: Text(p.titulo, overflow: TextOverflow.ellipsis)),
-      body: RefreshIndicator(
-        onRefresh: _cargar,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            _encabezado(p),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
-              child: Text('Horarios', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            ),
-            ..._horarios(),
-          ],
+      body: AnchoMaximo(
+        child: RefreshIndicator(
+          onRefresh: _cargar,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Trailer(url: p.trailerUrl),
+              ),
+              _encabezado(p),
+              const SizedBox(height: 20),
+              InfoPelicula(
+                titulo: p.titulo,
+                tituloOriginal: p.tituloOriginal,
+                sinopsis: p.sinopsis,
+                director: p.director,
+                actores: p.actores,
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 24, 16, 8),
+                child: Text(
+                  'Horarios',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+              ..._horarios(),
+            ],
+          ),
         ),
       ),
     );
@@ -94,7 +124,7 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
   Widget _encabezado(Pelicula p) {
     final texto = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -104,17 +134,26 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.titulo, style: texto.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-                if (p.tituloOriginal != null && p.tituloOriginal != p.titulo)
-                  Text(p.tituloOriginal!,
-                      style: texto.bodyMedium?.copyWith(color: AppTheme.textoSuave, fontStyle: FontStyle.italic)),
+                Text(
+                  p.titulo,
+                  style: texto.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final d in [p.duracion, p.clasificacion, p.genero].whereType<String>())
-                      Chip(label: Text(d), visualDensity: VisualDensity.compact),
+                    for (final d in [
+                      p.duracion,
+                      p.clasificacion,
+                      p.genero,
+                    ].whereType<String>())
+                      Chip(
+                        label: Text(d),
+                        visualDensity: VisualDensity.compact,
+                      ),
                   ],
                 ),
               ],
@@ -127,14 +166,29 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
 
   List<Widget> _horarios() {
     if (_cargando) {
-      return const [Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))];
+      return const [
+        Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      ];
     }
     if (_error != null) {
-      return [MensajeCentro(icono: Icons.wifi_off, texto: _error!, accion: 'Reintentar', onAccion: _cargar)];
+      return [
+        MensajeCentro(
+          icono: Icons.wifi_off,
+          texto: _error!,
+          accion: 'Reintentar',
+          onAccion: _cargar,
+        ),
+      ];
     }
     if (_funciones.isEmpty) {
       return const [
-        MensajeCentro(icono: Icons.event_busy, texto: 'No hay más funciones de esta película en los cines cercanos.'),
+        MensajeCentro(
+          icono: Icons.event_busy,
+          texto: 'No hay más funciones de esta película en los cines cercanos.',
+        ),
       ];
     }
 
@@ -168,12 +222,21 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
             selected: elegido,
             showCheckmark: false,
             selectedColor: AppTheme.rojo,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            labelPadding: const EdgeInsets.symmetric(
+              horizontal: 6,
+              vertical: 2,
+            ),
             label: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(_nombreDia(dia), style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text('${dia.day} ${_meses[dia.month - 1]}', style: const TextStyle(fontSize: 12)),
+                Text(
+                  _nombreDia(dia),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '${dia.day} ${_meses[dia.month - 1]}',
+                  style: const TextStyle(fontSize: 12),
+                ),
               ],
             ),
             onSelected: (_) => setState(() => _diaSeleccionado = dia),
@@ -183,7 +246,20 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
     );
   }
 
-  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  static const _meses = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
   static const _diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
   static String _nombreDia(DateTime dia) {
@@ -198,7 +274,11 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
 
 /// Bloque con el nombre del cine y sus horarios agrupados por versión/formato.
 class _TarjetaCine extends StatelessWidget {
-  const _TarjetaCine({required this.cine, required this.funciones, required this.onElegir});
+  const _TarjetaCine({
+    required this.cine,
+    required this.funciones,
+    required this.onElegir,
+  });
 
   final Cine cine;
   final List<Funcion> funciones;
@@ -221,17 +301,36 @@ class _TarjetaCine extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(cine.platino ? Icons.star : Icons.theaters, color: AppTheme.rojo, size: 20),
+                Icon(
+                  cine.platino ? Icons.star : Icons.theaters,
+                  color: AppTheme.rojo,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(cine.nombre, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    cine.nombre,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                Text(cine.distanciaTexto, style: const TextStyle(color: AppTheme.textoSuave)),
+                Text(
+                  cine.distanciaTexto,
+                  style: const TextStyle(color: AppTheme.textoSuave),
+                ),
               ],
             ),
             for (final g in grupos.entries) ...[
               const SizedBox(height: 14),
-              Text(g.key, style: const TextStyle(color: AppTheme.textoSuave, fontSize: 13)),
+              Text(
+                g.key,
+                style: const TextStyle(
+                  color: AppTheme.textoSuave,
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -242,8 +341,13 @@ class _TarjetaCine extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: AppTheme.rojo),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                       ),
                       onPressed: () => onElegir(f),
                       child: Text(f.horaTexto),

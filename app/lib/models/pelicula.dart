@@ -27,16 +27,16 @@ class Pelicula {
   });
 
   factory Pelicula.fromMap(Map<String, dynamic> m) => Pelicula(
-        id: m['id'] as int,
-        titulo: m['titulo'] as String,
-        tituloOriginal: m['titulo_original'] as String?,
-        sinopsis: m['sinopsis'] as String?,
-        posterUrl: m['poster_url'] as String?,
-        trailerUrl: m['trailer_url'] as String?,
-        duracion: m['duracion'] as String?,
-        clasificacion: m['clasificacion'] as String?,
-        genero: m['genero'] as String?,
-        director: m['director'] as String?,
-        actores: m['actores'] as String?,
-      );
+    id: m['id'] as int,
+    titulo: m['titulo'] as String,
+    tituloOriginal: m['titulo_original'] as String?,
+    sinopsis: m['sinopsis'] as String?,
+    posterUrl: m['poster_url'] as String?,
+    trailerUrl: m['trailer_url'] as String?,
+    duracion: m['duracion'] as String?,
+    clasificacion: m['clasificacion'] as String?,
+    genero: m['genero'] as String?,
+    director: m['director'] as String?,
+    actores: m['actores'] as String?,
+  );
 }

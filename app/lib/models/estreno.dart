@@ -21,13 +21,13 @@ class Estreno {
   });
 
   factory Estreno.fromMap(Map<String, dynamic> m) => Estreno(
-        id: m['id'] as int,
-        titulo: m['titulo'] as String,
-        tituloOriginal: m['titulo_original'] as String?,
-        sinopsis: m['sinopsis'] as String?,
-        posterUrl: m['poster_url'] as String?,
-        trailerUrl: m['trailer_url'] as String?,
-        fechaEstreno: DateTime.parse(m['fecha_estreno'] as String),
-        genero: m['genero'] as String?,
-      );
+    id: m['id'] as int,
+    titulo: m['titulo'] as String,
+    tituloOriginal: m['titulo_original'] as String?,
+    sinopsis: m['sinopsis'] as String?,
+    posterUrl: m['poster_url'] as String?,
+    trailerUrl: m['trailer_url'] as String?,
+    fechaEstreno: DateTime.parse(m['fecha_estreno'] as String),
+    genero: m['genero'] as String?,
+  );
 }
