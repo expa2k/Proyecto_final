@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet: para leer la cartelera desde Supabase -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Ubicación: para mostrar solo los cines más cercanos -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
-        android:label="cartelera_cinemex"
+        android:label="Cartelera Cinemex"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

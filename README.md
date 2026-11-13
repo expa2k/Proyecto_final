@@ -42,7 +42,13 @@ Todo se guarda en Supabase. La app y el panel web solo leen de Supabase.
 
 ## Librerías
 
-_(se van agregando conforme avanza el proyecto)_
+**App (Flutter)**
+- [`supabase_flutter`](https://pub.dev/packages/supabase_flutter): conexión con la base de datos en Supabase.
+- [`geolocator`](https://pub.dev/packages/geolocator): ubicación del usuario y distancia a cada cine.
+
+**Scraper (Node.js)**
+- [`playwright`](https://playwright.dev): navegador automático (Chromium) que lee cinemex.com.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript): guarda los datos en Supabase.
 
 ## Referencias
 

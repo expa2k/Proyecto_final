@@ -112,7 +112,8 @@ async function guardarPrincipal({ estados, cines, estrenos }) {
         titulo: e.name,
         titulo_original: e.info?.original_title || null,
         sinopsis: e.info?.sinopsis || null,
-        poster_url: url(e.poster_medium || e.poster || e.cover),
+        // `images.*.jpeg` es la URL que funciona; `poster_medium` a veces trae una ruta rota
+        poster_url: url(e.images?.poster_medium?.jpeg || e.images?.poster?.jpeg || e.poster_medium || e.poster || e.cover),
         trailer_url: e.info?.trailer || null,
         fecha_estreno: e.release_date,
         genero: Array.isArray(e.info?.genre) ? e.info.genre.join(', ') : e.info?.genre ?? null,
