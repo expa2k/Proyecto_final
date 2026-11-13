@@ -23,8 +23,15 @@ class UbicacionService {
       Ubicacion(_defecto.lat, _defecto.lng, aproximada: true, motivo: motivo);
 
   /// Pide permiso y obtiene la ubicación actual.
-  /// Nunca lanza error: si algo falla regresa la ubicación por defecto.
-  Future<Ubicacion> obtener() async {
+  /// Nunca lanza error ni se queda colgado: si algo falla o tarda más de
+  /// 20 segundos (por ejemplo, el usuario no contesta el permiso del navegador
+  /// o la Mac tiene la ubicación apagada para Chrome) usa la ubicación por defecto.
+  Future<Ubicacion> obtener() => _obtener().timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => _porDefecto('No se pudo obtener la ubicación a tiempo'),
+      );
+
+  Future<Ubicacion> _obtener() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         return _porDefecto('La ubicación del dispositivo está apagada');
