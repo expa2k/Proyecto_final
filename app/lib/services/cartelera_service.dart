@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/cine.dart';
 import '../models/estreno.dart';
+import '../models/funcion.dart';
 import '../models/pelicula.dart';
 import 'ubicacion_service.dart';
 
@@ -62,5 +63,21 @@ class CarteleraService {
         .gte('fecha_estreno', hoy())
         .order('fecha_estreno', ascending: true); // en supabase_dart el default es descendente
     return filas.map(Estreno.fromMap).toList();
+  }
+
+  /// Funciones de una película en los [cines] dados, de ahora en adelante,
+  /// ordenadas por fecha y hora. Las que ya empezaron hoy no se incluyen.
+  Future<List<Funcion>> funcionesDePelicula(int peliculaId, List<Cine> cines) async {
+    if (cines.isEmpty) return [];
+    final filas = await _db
+        .from('funciones')
+        .select('id, pelicula_id, cine_id, fecha, hora, version, formato, sala')
+        .eq('pelicula_id', peliculaId)
+        .inFilter('cine_id', cines.map((c) => c.id).toList())
+        .gte('fecha', hoy())
+        .order('fecha', ascending: true)
+        .order('hora', ascending: true);
+    final ahora = DateTime.now();
+    return filas.map(Funcion.fromMap).where((f) => f.inicio.isAfter(ahora)).toList();
   }
 }
