@@ -229,22 +229,7 @@ class NotificacionesService {
     );
   }
 
-  // ---------------- Prueba y consulta ----------------
-
-  /// Programa un aviso de prueba en [segundos]. Sirve para demostrar que
-  /// llega con la app cerrada.
-  static Future<void> probar({int segundos = 10}) async {
-    if (!disponible) return;
-    await inicializar();
-    await _programar(
-      id: 999,
-      cuando: tz.TZDateTime.now(tz.local).add(Duration(seconds: segundos)),
-      titulo: '🔔 Notificación de prueba',
-      cuerpo: 'Así te avisaremos un día antes de tus estrenos favoritos.',
-      payload: 'prueba',
-      canal: _canalEstrenos,
-    );
-  }
+  // ---------------- Consulta ----------------
 
   /// Avisos que siguen pendientes en este celular.
   static Future<List<PendingNotificationRequest>> pendientes() async {

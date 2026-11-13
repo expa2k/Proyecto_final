@@ -55,31 +55,6 @@ class _MisAvisosScreenState extends State<MisAvisosScreen> {
     }
   }
 
-  Future<void> _probar() async {
-    final permitido = await NotificacionesService.pedirPermisos();
-    if (!mounted) return;
-    if (!permitido) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Activa las notificaciones de la app en los ajustes del celular.',
-          ),
-        ),
-      );
-      return;
-    }
-    await NotificacionesService.probar(segundos: 10);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Listo: cierra la app y en 10 segundos te llega la notificación.',
-        ),
-      ),
-    );
-    _cargar();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -146,25 +121,31 @@ class _MisAvisosScreenState extends State<MisAvisosScreen> {
 
   Widget _tarjetaInfo() {
     if (!NotificacionesService.disponible) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.amber.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
-        ),
-        child: const Row(
-          children: [
-            Icon(Icons.info_outline, color: Colors.amber),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Tus favoritos se guardan aquí, pero las notificaciones solo llegan en la app de Android.',
-                style: TextStyle(fontSize: 13),
-              ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.amber.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
             ),
-          ],
-        ),
+            child: const Row(
+              children: [
+                Icon(Icons.info_outline, color: Colors.amber),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Tus favoritos se guardan aquí, pero las notificaciones '
+                    'solo llegan en la app de Android.',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
     }
     return Card(
@@ -189,12 +170,6 @@ class _MisAvisosScreenState extends State<MisAvisosScreen> {
               '• Cuando compras boletos te recordamos el día de la función y 1 hora antes.\n'
               '• Llegan aunque la app esté cerrada.',
               style: TextStyle(color: AppTheme.textoSuave, height: 1.5),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _probar,
-              icon: const Icon(Icons.send),
-              label: const Text('Probar notificación (10 s)'),
             ),
           ],
         ),

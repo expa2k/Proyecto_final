@@ -7,7 +7,6 @@ import 'config/supabase_config.dart';
 import 'screens/boleto_screen.dart';
 import 'screens/estreno_screen.dart';
 import 'screens/inicio_screen.dart';
-import 'screens/mis_avisos_screen.dart';
 import 'services/cartelera_service.dart';
 import 'services/compra_service.dart';
 import 'services/notificaciones_service.dart';
@@ -91,8 +90,6 @@ class _CarteleraAppState extends State<CarteleraApp> {
             MaterialPageRoute(builder: (_) => BoletoScreen(compra: compra)),
           );
         }
-      } else if (payload == 'prueba') {
-        nav.push(MaterialPageRoute(builder: (_) => const MisAvisosScreen()));
       }
     } catch (_) {
       // Sin internet: simplemente se queda en la pantalla principal
