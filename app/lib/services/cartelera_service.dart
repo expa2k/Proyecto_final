@@ -101,4 +101,15 @@ class CarteleraService {
         .where((f) => f.inicio.isAfter(ahora))
         .toList();
   }
+
+  /// Estrenos por id (para favoritos y para abrir un aviso).
+  Future<List<Estreno>> estrenosPorIds(Iterable<int> ids) async {
+    if (ids.isEmpty) return [];
+    final filas = await _db
+        .from('estrenos')
+        .select()
+        .inFilter('id', ids.toList())
+        .order('fecha_estreno', ascending: true);
+    return filas.map(Estreno.fromMap).toList();
+  }
 }

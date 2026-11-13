@@ -6,9 +6,10 @@ import '../widgets/diseno_detalle.dart';
 import '../widgets/info_pelicula.dart';
 import '../widgets/poster.dart';
 import '../widgets/trailer.dart';
+import '../widgets/boton_avisame.dart';
 
 /// Detalle de un próximo estreno: tráiler, nombre en inglés, sinopsis y fecha.
-/// (El botón "Avísame" para la notificación llega en la fase 6.)
+/// Con el botón "Avísame" se guarda como favorito y se programa el aviso.
 class EstrenoScreen extends StatelessWidget {
   const EstrenoScreen({super.key, required this.estreno});
 
@@ -82,6 +83,8 @@ class EstrenoScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 _cajaFecha(),
+                const SizedBox(height: 10),
+                BotonAvisame(estreno: estreno, ancho: true),
               ],
             ),
           ),
@@ -113,6 +116,8 @@ class EstrenoScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _cajaFecha(),
+            const SizedBox(height: 14),
+            BotonAvisame(estreno: estreno, ancho: true),
           ],
         ),
       ),

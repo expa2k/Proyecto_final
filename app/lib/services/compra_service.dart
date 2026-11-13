@@ -87,4 +87,13 @@ class CompraService {
         .order('creado_en', ascending: false);
     return filas.map(Compra.fromMap).toList();
   }
+
+  /// Una compra del usuario actual por id (para abrir un recordatorio).
+  Future<Compra?> compraPorId(String id) async {
+    final todas = await misCompras();
+    for (final c in todas) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
 }

@@ -52,6 +52,7 @@ class TarjetaPelicula extends StatelessWidget {
     required this.posterUrl,
     this.subtitulo,
     this.etiqueta,
+    this.marcado = false,
     this.onTap,
   });
 
@@ -59,6 +60,9 @@ class TarjetaPelicula extends StatelessWidget {
   final String? posterUrl;
   final String? subtitulo;
   final String? etiqueta;
+
+  /// Muestra una campanita (estreno marcado con "Avísame").
+  final bool marcado;
   final VoidCallback? onTap;
 
   @override
@@ -73,6 +77,23 @@ class TarjetaPelicula extends StatelessWidget {
           Stack(
             children: [
               Poster(url: posterUrl),
+              if (marcado)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: const BoxDecoration(
+                      color: AppTheme.rojo,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.notifications_active,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               if (etiqueta != null)
                 Positioned(
                   top: 8,

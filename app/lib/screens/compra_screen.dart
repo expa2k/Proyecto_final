@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/cine.dart';
@@ -5,6 +7,7 @@ import '../models/compra.dart';
 import '../models/funcion.dart';
 import '../models/pelicula.dart';
 import '../services/compra_service.dart';
+import '../services/notificaciones_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mapa_asientos.dart';
 import '../widgets/poster.dart';
@@ -139,6 +142,8 @@ class _CompraScreenState extends State<CompraScreen> {
         boletos: Map.of(_cantidades),
         asientos: asientos,
       );
+      // Recordatorios de la función (solo en Android; no detienen la compra)
+      unawaited(_programarRecordatorios(compra));
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -170,6 +175,21 @@ class _CompraScreenState extends State<CompraScreen> {
         ),
       );
     }
+  }
+
+  /// Recordatorios de la función (solo en Android; nunca detienen la compra).
+  Future<void> _programarRecordatorios(Compra compra) async {
+    try {
+      if (!await NotificacionesService.pedirPermisos()) return;
+      await NotificacionesService.programarFuncion(
+        compraId: compra.id,
+        pelicula: widget.pelicula.titulo,
+        cine: widget.cine.nombre,
+        inicio: widget.funcion.inicio,
+        sala: widget.funcion.sala,
+        asientos: compra.asientos,
+      );
+    } catch (_) {}
   }
 
   void _atras() {

@@ -8,7 +8,9 @@ import '../services/ubicacion_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/poster.dart';
 import 'estreno_screen.dart';
+import 'mis_avisos_screen.dart';
 import 'mis_boletos_screen.dart';
+import '../services/favoritos_service.dart';
 import 'pelicula_screen.dart';
 
 /// Pantalla principal: cartelera de los cines cercanos + próximos estrenos.
@@ -33,7 +35,18 @@ class _InicioScreenState extends State<InicioScreen> {
   @override
   void initState() {
     super.initState();
+    FavoritosService.instancia.addListener(_alCambiarFavoritos);
     _cargar();
+  }
+
+  @override
+  void dispose() {
+    FavoritosService.instancia.removeListener(_alCambiarFavoritos);
+    super.dispose();
+  }
+
+  void _alCambiarFavoritos() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _cargar() async {
@@ -123,6 +136,13 @@ class _InicioScreenState extends State<InicioScreen> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Mis avisos',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MisAvisosScreen()),
+              ),
+              icon: const Icon(Icons.notifications_outlined),
+            ),
             IconButton(
               tooltip: 'Mis boletos',
               onPressed: () => Navigator.of(context).push(
@@ -270,6 +290,7 @@ class _InicioScreenState extends State<InicioScreen> {
             posterUrl: e.posterUrl,
             subtitulo: e.genero,
             etiqueta: _fechaCorta(e.fechaEstreno),
+            marcado: FavoritosService.instancia.esFavorito(e.id),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => EstrenoScreen(estreno: e)),
             ),

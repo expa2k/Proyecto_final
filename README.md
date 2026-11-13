@@ -49,6 +49,10 @@ Todo se guarda en Supabase. La app y el panel web solo leen de Supabase.
 - [`web`](https://pub.dev/packages/web): reproductor de YouTube con iframe en la versión web.
 - [`url_launcher`](https://pub.dev/packages/url_launcher): botón "Ver en YouTube".
 - [`qr_flutter`](https://pub.dev/packages/qr_flutter): código QR del boleto.
+- [`flutter_local_notifications`](https://pub.dev/packages/flutter_local_notifications): avisos de estreno y recordatorios de función programados en Android (llegan con la app cerrada).
+- [`timezone`](https://pub.dev/packages/timezone) y [`flutter_timezone`](https://pub.dev/packages/flutter_timezone): hora local para programar los avisos.
+- [`workmanager`](https://pub.dev/packages/workmanager): revisión diaria en segundo plano de las fechas de estreno.
+- [`shared_preferences`](https://pub.dev/packages/shared_preferences): copia local de los favoritos para la tarea en segundo plano.
 
 **Scraper (Node.js)**
 - [`playwright`](https://playwright.dev): navegador automático (Chromium) que lee cinemex.com.
