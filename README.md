@@ -45,6 +45,10 @@ Todo se guarda en Supabase. La app y el panel web solo leen de Supabase.
 **App (Flutter)**
 - [`supabase_flutter`](https://pub.dev/packages/supabase_flutter): conexión con la base de datos en Supabase.
 - [`geolocator`](https://pub.dev/packages/geolocator): ubicación del usuario y distancia a cada cine.
+- [`youtube_player_iframe`](https://pub.dev/packages/youtube_player_iframe): tráiler de YouTube dentro de la app (Android).
+- [`web`](https://pub.dev/packages/web): reproductor de YouTube con iframe en la versión web.
+- [`url_launcher`](https://pub.dev/packages/url_launcher): botón "Ver en YouTube".
+- [`qr_flutter`](https://pub.dev/packages/qr_flutter): código QR del boleto.
 
 **Scraper (Node.js)**
 - [`playwright`](https://playwright.dev): navegador automático (Chromium) que lee cinemex.com.
