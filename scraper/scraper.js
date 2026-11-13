@@ -126,17 +126,13 @@ async function guardarPrincipal({ estados, cines, estrenos }) {
 // ---------------------------------------------------------------------
 // 2. Página de un cine, para un día
 // ---------------------------------------------------------------------
-async function leerCineDia(page, cine, indiceDia) {
-  // Cada botón de la barra de fechas tiene title="Jueves 12", etc.
-  const botones = page.locator('header button[title]');
-  const total = await botones.count();
-  if (indiceDia >= total) return [];
-  if (indiceDia > 0) {
-    await botones.nth(indiceDia).click();
-    await page.waitForURL(/fecha-\d{8}/, { timeout: 15_000 }).catch(() => {});
-    await page.waitForLoadState('networkidle').catch(() => {});
-  }
-  await page.waitForSelector('[data-movie-id]', { timeout: 15_000 }).catch(() => {});
+async function leerCineDia(page, cine, fecha) {
+  // Cinemex tiene una URL por día: /cine/178/forum-culiacan/fecha-20261113
+  const dia = fecha.replaceAll('-', '');
+  await page.goto(`${BASE}/cine/${cine.id}/${slug(cine.name)}/fecha-${dia}`, { waitUntil: 'domcontentloaded' });
+  // Esperar a que aparezcan las películas (o rendirse si ese día no hay funciones)
+  await page.waitForSelector('[data-movie-id]', { timeout: 12_000 }).catch(() => {});
+  await pausa(800); // margen para que terminen de pintarse todos los horarios
 
   return page.evaluate(() =>
     [...document.querySelectorAll('[data-movie-id]')].map((m) => {
@@ -168,8 +164,10 @@ async function leerCineDia(page, cine, indiceDia) {
 // ---------------------------------------------------------------------
 async function leerPelicula(page, id, titulo) {
   await page.goto(`${BASE}/pelicula/${id}/${slug(titulo)}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('main', { timeout: 20_000 });
-  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForSelector('main h3, main h1, main h2', { timeout: 20_000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('main')?.innerText.includes('Info película'), null, {
+    timeout: 12_000,
+  }).catch(() => {});
   return page.evaluate(async () => {
     const main = document.querySelector('main');
     [...main.querySelectorAll('span')].find((s) => s.textContent.trim() === 'Info película')?.click();
@@ -215,12 +213,12 @@ async function main() {
     const ahora = new Date().toISOString();
 
     for (const cine of cines) {
-      await page.goto(`${BASE}/cine/${cine.id}/${slug(cine.name)}`, { waitUntil: 'domcontentloaded' });
+      const funcionesCine = [];
       for (let d = 0; d < DIAS; d++) {
         const fecha = fechaMx(d);
         let lista = [];
         try {
-          lista = await leerCineDia(page, cine, d);
+          lista = await leerCineDia(page, cine, fecha);
         } catch (e) {
           console.warn(`  ! ${cine.name} día ${d}: ${e.message}`);
         }
@@ -241,7 +239,7 @@ async function main() {
             for (const f of v.funciones) {
               const hora = hora24(f.hora || '');
               if (!f.id || !hora) continue;
-              funciones.set(f.id, {
+              const funcion = {
                 id: f.id,
                 pelicula_id: p.id,
                 cine_id: cine.id,
@@ -251,7 +249,9 @@ async function main() {
                 formato: f.formato,
                 sala: (f.id % 12) + 1,
                 actualizado_en: ahora,
-              });
+              };
+              funciones.set(f.id, funcion);
+              funcionesCine.push(funcion);
               n++;
             }
           }
@@ -259,12 +259,14 @@ async function main() {
         console.log(`  ${cine.name} · ${fecha}: ${lista.length} películas, ${n} funciones`);
         await pausa(PAUSA_MS);
       }
-    }
 
-    // Las películas se guardan antes que las funciones (llave foránea).
-    // Solo se mandan los campos de la cartelera para no borrar el detalle ya guardado.
-    await upsert('peliculas', [...peliculas.values()]);
-    await upsert('funciones', [...funciones.values()]);
+      // Se guarda al terminar cada cine, para no perder avance si algo falla.
+      // Las películas van antes que las funciones (llave foránea) y solo con los
+      // campos de la cartelera, para no borrar el detalle ya guardado.
+      const ids = new Set(funcionesCine.map((f) => f.pelicula_id));
+      await upsert('peliculas', [...peliculas.values()].filter((p) => ids.has(p.id)));
+      await upsert('funciones', funcionesCine);
+    }
 
     // 3. Detalle de películas nuevas o con detalle viejo
     const limite = new Date(Date.now() - DETALLE_VIGENCIA_DIAS * 86_400_000).toISOString();
