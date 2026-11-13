@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/supabase_config.dart';
 import 'screens/inicio_screen.dart';
+import 'services/sesion_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -11,6 +12,9 @@ Future<void> main() async {
     url: SupabaseConfig.url,
     publishableKey: SupabaseConfig.publishableKey,
   );
+  // Sesión anónima para compras y favoritos. No bloquea el arranque:
+  // si falla (sin internet), se vuelve a intentar al comprar.
+  SesionService.asegurar().catchError((_) {});
   runApp(const CarteleraApp());
 }
 

@@ -8,6 +8,7 @@ import '../services/ubicacion_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/poster.dart';
 import 'estreno_screen.dart';
+import 'mis_boletos_screen.dart';
 import 'pelicula_screen.dart';
 
 /// Pantalla principal: cartelera de los cines cercanos + próximos estrenos.
@@ -122,6 +123,13 @@ class _InicioScreenState extends State<InicioScreen> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Mis boletos',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MisBoletosScreen()),
+              ),
+              icon: const Icon(Icons.confirmation_number_outlined),
+            ),
             IconButton(
               tooltip: 'Actualizar',
               onPressed: _cargando ? null : _cargar,

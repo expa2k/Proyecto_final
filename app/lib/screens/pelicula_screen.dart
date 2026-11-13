@@ -9,6 +9,7 @@ import '../widgets/diseno_detalle.dart';
 import '../widgets/info_pelicula.dart';
 import '../widgets/poster.dart';
 import '../widgets/trailer.dart';
+import 'compra_screen.dart';
 
 /// Detalle de una película: tráiler, nombre en inglés, sinopsis y
 /// horarios en los cines cercanos. (La compra llega en la fase 5.)
@@ -71,16 +72,12 @@ class _PeliculaScreenState extends State<PeliculaScreen> {
   }
 
   void _elegirFuncion(Funcion f, Cine cine) {
-    // La compra de boletos se agrega en la fase 5.
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '${cine.nombre} · ${_nombreDia(f.dia)} ${f.horaTexto} · Sala ${f.sala}',
-          ),
-        ),
-      );
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            CompraScreen(pelicula: widget.pelicula, cine: cine, funcion: f),
+      ),
+    );
   }
 
   @override

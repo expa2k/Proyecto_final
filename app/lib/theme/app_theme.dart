@@ -37,6 +37,12 @@ class AppTheme {
         unselectedLabelColor: textoSuave,
         dividerColor: Colors.transparent,
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white38,
+        ),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: superficie,
         side: BorderSide.none,
