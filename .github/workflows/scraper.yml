@@ -1,0 +1,35 @@
+name: Actualizar cartelera Cinemex
+
+on:
+  schedule:
+    # Todos los días a las 6:00 am hora de Culiacán (13:00 UTC)
+    - cron: '0 13 * * *'
+  workflow_dispatch: {}   # botón "Run workflow" para correrlo a mano
+
+jobs:
+  scraper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: scraper
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      - name: Instalar navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Leer cartelera y guardar en Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          ESTADOS: ${{ vars.ESTADOS || 'Sinaloa' }}
+          DIAS: ${{ vars.DIAS || '3' }}
+        run: npm start

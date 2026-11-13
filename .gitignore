@@ -1,0 +1,50 @@
+# =====================================================================
+# .gitignore raíz - Cartelera Cinemex
+# (app/ y panel_web/ además tienen su propio .gitignore de Flutter)
+# =====================================================================
+
+# ---------- Secretos: NUNCA se suben ----------
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+# Llaves de Supabase/Google/servicios
+*secret*
+*service_role*
+*.pem
+*.p12
+*.key
+credentials.json
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+# Firma del APK de release (Android)
+key.properties
+*.keystore
+*.jks
+# Rutas locales de cada computadora (SDK de Android, etc.)
+local.properties
+
+# ---------- Supabase CLI ----------
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# ---------- Node (scraper) ----------
+node_modules/
+npm-debug.log*
+
+# ---------- Compilados (se regeneran) ----------
+build/
+*.apk
+*.aab
+.dart_tool/
+.gradle/
+.kotlin/
+
+# ---------- Sistema / IDEs ----------
+.DS_Store
+.idea/
+.vscode/
+*.iml
