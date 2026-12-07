@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/compra.dart';
+import '../models/sala.dart';
 import 'sesion_service.dart';
 
 /// Error de compra con un mensaje listo para mostrar al usuario.
@@ -19,9 +20,6 @@ class CompraService {
     : _db = cliente ?? Supabase.instance.client;
   final SupabaseClient _db;
 
-  /// Filas y asientos de la sala (igual que en la base de datos).
-  static const filas = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
-  static const asientosPorFila = 14;
   static const maximoBoletos = 10;
 
   Future<List<TipoBoleto>> tiposBoleto() async {
@@ -30,6 +28,17 @@ class CompraService {
         .select()
         .order('orden', ascending: true);
     return filas.map(TipoBoleto.fromMap).toList();
+  }
+
+  /// Distribución de la sala de una función. La decide el servidor
+  /// (fija por función); falla si la función no existe.
+  Future<Sala> sala(int funcionId) async {
+    final res = await _db.rpc(
+      'sala_funcion',
+      params: {'p_funcion_id': funcionId},
+    );
+    if (res == null) throw StateError('La función no existe');
+    return Sala.fromMap(res as Map<String, dynamic>);
   }
 
   /// Asientos vendidos (reales + simulados) de una función.

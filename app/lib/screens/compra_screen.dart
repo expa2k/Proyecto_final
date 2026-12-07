@@ -6,6 +6,7 @@ import '../models/cine.dart';
 import '../models/compra.dart';
 import '../models/funcion.dart';
 import '../models/pelicula.dart';
+import '../models/sala.dart';
 import '../services/compra_service.dart';
 import '../services/notificaciones_service.dart';
 import '../theme/app_theme.dart';
@@ -40,6 +41,7 @@ class _CompraScreenState extends State<CompraScreen> {
 
   List<TipoBoleto> _tipos = [];
   Set<String> _ocupados = {};
+  Sala? _sala;
   final Map<String, int> _cantidades = {};
   final Set<String> _elegidos = {};
 
@@ -64,12 +66,15 @@ class _CompraScreenState extends State<CompraScreen> {
       final r = await Future.wait([
         _servicio.tiposBoleto(),
         _servicio.asientosNoDisponibles(widget.funcion.id),
+        _servicio.sala(widget.funcion.id),
       ]);
       if (!mounted) return;
       setState(() {
         _tipos = r[0] as List<TipoBoleto>;
         _ocupados = r[1] as Set<String>;
+        _sala = r[2] as Sala;
         _elegidos.removeAll(_ocupados);
+        _elegidos.retainAll(_sala!.asientos);
         _cargando = false;
       });
     } catch (_) {
@@ -507,6 +512,7 @@ class _CompraScreenState extends State<CompraScreen> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
             child: MapaAsientos(
+              sala: _sala!,
               ocupados: _ocupados,
               elegidos: _elegidos,
               onTocar: _tocarAsiento,

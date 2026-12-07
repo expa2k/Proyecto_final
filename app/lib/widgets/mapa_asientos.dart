@@ -1,26 +1,36 @@
 import 'package:flutter/material.dart';
 
-import '../services/compra_service.dart';
+import '../models/sala.dart';
 import '../theme/app_theme.dart';
 
-/// Mapa de la sala: pantalla arriba, filas A-J y asientos 1-14 con dos pasillos.
+/// Mapa de la sala: pantalla arriba y las filas, asientos y pasillos de la
+/// sala de la función (el diseño lo decide el servidor).
 /// Se escala solo para caber en cualquier ancho (celular o computadora).
 class MapaAsientos extends StatelessWidget {
   const MapaAsientos({
     super.key,
+    required this.sala,
     required this.ocupados,
     required this.elegidos,
     required this.onTocar,
   });
 
+  final Sala sala;
   final Set<String> ocupados;
   final Set<String> elegidos;
   final ValueChanged<String> onTocar;
 
-  /// Después de estos asientos va un pasillo.
-  static const _pasillos = {3, 11};
   static const _tam = 30.0;
   static const _sep = 5.0;
+  static const _anchoLetra = 22.0;
+  static const _anchoPasillo = _tam * 0.7;
+
+  /// Ancho del mapa a tamaño completo. Si la pantalla es más angosta,
+  /// el mapa se encoge y conviene pellizcarlo.
+  double get _anchoMapa =>
+      2 * _anchoLetra +
+      sala.asientosPorFila * (_tam + _sep) +
+      sala.pasillos.length * _anchoPasillo;
 
   @override
   Widget build(BuildContext context) {
@@ -37,21 +47,17 @@ class MapaAsientos extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Column(
               children: [
-                for (final fila in CompraService.filas)
+                for (final fila in sala.letras)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: _sep / 2),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _letra(fila),
-                        for (
-                          var n = 1;
-                          n <= CompraService.asientosPorFila;
-                          n++
-                        ) ...[
+                        for (var n = 1; n <= sala.asientosPorFila; n++) ...[
                           _asiento('$fila$n', n),
-                          if (_pasillos.contains(n))
-                            const SizedBox(width: _tam * 0.7),
+                          if (sala.pasillos.contains(n))
+                            const SizedBox(width: _anchoPasillo),
                         ],
                         _letra(fila),
                       ],
@@ -63,7 +69,7 @@ class MapaAsientos extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         LayoutBuilder(
-          builder: (_, l) => l.maxWidth < 560
+          builder: (_, l) => l.maxWidth < _anchoMapa
               ? const Text(
                   'Pellizca la sala para acercarla',
                   style: TextStyle(color: AppTheme.textoSuave, fontSize: 11),
@@ -132,7 +138,7 @@ class MapaAsientos extends StatelessWidget {
   );
 
   Widget _letra(String fila) => SizedBox(
-    width: 22,
+    width: _anchoLetra,
     child: Text(
       fila,
       textAlign: TextAlign.center,
