@@ -49,13 +49,8 @@ class CompraService {
     required Map<String, int> boletos,
     required List<String> asientos,
   }) async {
-    try {
-      await SesionService.asegurar();
-    } on AuthException catch (e) {
-      throw CompraException(
-        'No se pudo iniciar sesión (${e.message}). '
-        'Revisa que los inicios de sesión anónimos estén activados en Supabase.',
-      );
+    if (!SesionService.haySesion) {
+      throw CompraException('Inicia sesión para comprar boletos.');
     }
     try {
       final res = await _db.rpc(
@@ -78,7 +73,7 @@ class CompraService {
 
   /// Compras del usuario actual, de la más reciente a la más vieja.
   Future<List<Compra>> misCompras() async {
-    if (SesionService.usuarioId == null) return [];
+    if (!SesionService.haySesion) return [];
     final filas = await _db
         .from('compras')
         .select(

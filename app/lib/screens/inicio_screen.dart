@@ -11,6 +11,7 @@ import 'estreno_screen.dart';
 import 'mis_avisos_screen.dart';
 import 'mis_boletos_screen.dart';
 import '../services/favoritos_service.dart';
+import '../services/sesion_service.dart';
 import 'pelicula_screen.dart';
 
 /// Pantalla principal: cartelera de los cines cercanos + próximos estrenos.
@@ -79,6 +80,34 @@ class _InicioScreenState extends State<InicioScreen> {
     }
   }
 
+  /// Pide confirmación y cierra la sesión. `PuertaSesion` muestra el login.
+  Future<void> _confirmarCerrarSesion() async {
+    final correo = SesionService.correo;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogo) => AlertDialog(
+        title: const Text('¿Cerrar sesión?'),
+        content: Text(
+          [
+            if (correo != null) 'Cuenta: $correo',
+            'Dejarás de recibir los avisos de esta cuenta en este celular.',
+          ].join('\n\n'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogo).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogo).pop(true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await SesionService.cerrarSesion();
+  }
+
   void _verCines() {
     showModalBottomSheet(
       context: context,
@@ -129,9 +158,14 @@ class _InicioScreenState extends State<InicioScreen> {
             children: [
               Icon(Icons.local_movies, color: AppTheme.rojo),
               SizedBox(width: 8),
-              Text(
-                'Cartelera Cinemex',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              // Con 4 íconos a la derecha puede no caber: se recorta con "…"
+              Flexible(
+                child: Text(
+                  'Cartelera Cinemex',
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -154,6 +188,11 @@ class _InicioScreenState extends State<InicioScreen> {
               tooltip: 'Actualizar',
               onPressed: _cargando ? null : _cargar,
               icon: const Icon(Icons.refresh),
+            ),
+            IconButton(
+              tooltip: 'Cerrar sesión',
+              onPressed: _confirmarCerrarSesion,
+              icon: const Icon(Icons.logout),
             ),
           ],
           bottom: PreferredSize(

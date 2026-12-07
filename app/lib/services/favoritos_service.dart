@@ -9,9 +9,10 @@ import 'sesion_service.dart';
 
 /// Estrenos favoritos ("Avísame").
 ///
-/// - Se guardan en Supabase (tabla `favoritos`, ligados al usuario anónimo).
+/// - Se guardan en Supabase (tabla `favoritos`, ligados a la cuenta).
 /// - Una copia de los ids se guarda en el celular para que la tarea de
-///   segundo plano pueda revisar las fechas sin iniciar sesión.
+///   segundo plano pueda revisar las fechas sin iniciar sesión. La copia
+///   guarda también de qué cuenta es, y se borra al cerrar sesión.
 /// - Cada favorito tiene su aviso programado un día antes del estreno.
 class FavoritosService extends ChangeNotifier {
   FavoritosService._();
@@ -19,8 +20,11 @@ class FavoritosService extends ChangeNotifier {
 
   static const claveLocal = 'favoritos_estrenos';
 
+  /// Id de la cuenta dueña de la copia local.
+  static const claveDueno = 'favoritos_estrenos_usuario';
+
   SupabaseClient get _db => Supabase.instance.client;
-  final _cartelera = CarteleraService();
+  late final _cartelera = CarteleraService();
 
   final Set<int> _ids = {};
   Set<int> get ids => Set.unmodifiable(_ids);
@@ -29,8 +33,9 @@ class FavoritosService extends ChangeNotifier {
   /// Lee los favoritos del servidor y vuelve a programar sus avisos
   /// (por si Cinemex cambió alguna fecha de estreno).
   Future<void> cargar() async {
+    final usuario = SesionService.usuarioId;
+    if (!SesionService.haySesion || usuario == null) return;
     try {
-      await SesionService.asegurar();
       final filas = await _db.from('favoritos').select('estreno_id');
       _ids
         ..clear()
@@ -39,13 +44,28 @@ class FavoritosService extends ChangeNotifier {
       await _guardarLocal();
       await reprogramarAvisos();
     } catch (_) {
-      // Sin internet: se usa la copia local
+      // Sin internet: se usa la copia local, solo si es de esta cuenta
       final prefs = await SharedPreferences.getInstance();
+      final deEstaCuenta = prefs.getString(claveDueno) == usuario;
       _ids
         ..clear()
-        ..addAll((prefs.getStringList(claveLocal) ?? []).map(int.parse));
+        ..addAll(
+          deEstaCuenta
+              ? (prefs.getStringList(claveLocal) ?? []).map(int.parse)
+              : const <int>[],
+        );
       notifyListeners();
     }
+  }
+
+  /// Olvida los favoritos de la cuenta que cerró sesión: en memoria y la
+  /// copia del celular (así la tarea diaria ya no programa sus avisos).
+  Future<void> limpiar() async {
+    _ids.clear();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(claveLocal);
+    await prefs.remove(claveDueno);
   }
 
   Future<void> reprogramarAvisos() async {
@@ -58,7 +78,7 @@ class FavoritosService extends ChangeNotifier {
 
   /// Marca o desmarca un estreno. Regresa un mensaje para mostrar al usuario.
   Future<String> alternar(Estreno e) async {
-    await SesionService.asegurar();
+    SesionService.exigirSesion();
     if (_ids.contains(e.id)) {
       await _db.from('favoritos').delete().eq('estreno_id', e.id);
       _ids.remove(e.id);
@@ -87,5 +107,7 @@ class FavoritosService extends ChangeNotifier {
   Future<void> _guardarLocal() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(claveLocal, _ids.map((i) => '$i').toList());
+    final usuario = SesionService.usuarioId;
+    if (usuario != null) await prefs.setString(claveDueno, usuario);
   }
 }

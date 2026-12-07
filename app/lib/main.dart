@@ -6,11 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/supabase_config.dart';
 import 'screens/boleto_screen.dart';
 import 'screens/estreno_screen.dart';
-import 'screens/inicio_screen.dart';
+import 'screens/puerta_sesion.dart';
 import 'services/cartelera_service.dart';
 import 'services/compra_service.dart';
 import 'services/notificaciones_service.dart';
-import 'services/recordatorios.dart';
 import 'services/segundo_plano/segundo_plano.dart';
 import 'services/sesion_service.dart';
 import 'theme/app_theme.dart';
@@ -27,13 +26,8 @@ Future<void> main() async {
   await NotificacionesService.inicializar();
   runApp(const CarteleraApp());
 
-  // Tareas de arranque que no bloquean la pantalla:
-  // sesión anónima -> favoritos y recordatorios -> revisión diaria.
-  unawaited(
-    SesionService.asegurar()
-        .then((_) => sincronizarRecordatorios())
-        .catchError((_) {}),
-  );
+  // Revisión diaria de estrenos en segundo plano (no depende de la sesión).
+  // Los favoritos y recordatorios se sincronizan en PuertaSesion al entrar.
   unawaited(registrarRevisionDiaria().catchError((_) {}));
 }
 
@@ -66,9 +60,11 @@ class _CarteleraAppState extends State<CarteleraApp> {
   }
 
   /// `estreno:4650` abre el detalle del estreno; `compra:<uuid>` abre el boleto con QR.
+  /// Sin sesión no se abre nada: se queda en el login y, al entrar,
+  /// se muestra la cartelera.
   Future<void> _abrirDesdeNotificacion(String payload) async {
     final nav = navegador.currentState;
-    if (nav == null) return;
+    if (nav == null || !SesionService.haySesion) return;
     try {
       if (payload.startsWith('estreno:')) {
         final id = int.parse(payload.substring('estreno:'.length));
@@ -81,7 +77,6 @@ class _CarteleraAppState extends State<CarteleraApp> {
           );
         }
       } else if (payload.startsWith('compra:')) {
-        await SesionService.asegurar();
         final compra = await CompraService().compraPorId(
           payload.substring('compra:'.length),
         );
@@ -103,7 +98,7 @@ class _CarteleraAppState extends State<CarteleraApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.oscuro,
       navigatorKey: navegador,
-      home: const InicioScreen(),
+      home: const PuertaSesion(),
     );
   }
 }
