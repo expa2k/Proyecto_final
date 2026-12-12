@@ -48,3 +48,6 @@ build/
 .idea/
 .vscode/
 *.iml
+
+# ---------- Claude Code (notas locales) ----------
+.claude/

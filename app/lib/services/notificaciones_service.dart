@@ -170,6 +170,14 @@ class NotificacionesService {
     await _plugin.cancel(id: _idEstreno(estrenoId));
   }
 
+  /// Cancela todos los avisos programados (estrenos y funciones).
+  /// Se usa al cerrar sesión: la app no programa ninguna otra notificación.
+  static Future<void> cancelarTodo() async {
+    if (!disponible) return;
+    await inicializar();
+    await _plugin.cancelAll();
+  }
+
   // ---------------- Funciones compradas ----------------
 
   /// Dos ids por compra (mañana del día / 1 hora antes), derivados del uuid.
